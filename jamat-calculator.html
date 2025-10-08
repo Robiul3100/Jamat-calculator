@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>জামাত ক্যালকুলেটর - রাজনৈতিক কুইজ</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;700&display=swap');
+    :root {
+      --primary: #0f172a;
+      --accent: #16a34a;
+      --danger: #dc2626;
+      --bg: #f8fafc;
+      --text: #0f172a;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans Bengali", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--primary);
+      color: white;
+      text-align: center;
+      padding: 1.5rem 1rem;
+    }
+
+    header img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      margin-top: 0.5rem;
+    }
+
+    .container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+      max-width: 600px;
+      width: 100%;
+      padding: 2rem;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .progress {
+      width: 100%;
+      background: var(--border);
+      height: 8px;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .question {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .option {
+      background: var(--bg);
+      padding: 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+      font-weight: 500;
+    }
+
+    .option:hover {
+      background: var(--accent);
+      color: white;
+      transform: scale(1.02);
+    }
+
+    .option.selected {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .next-btn {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.9rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s ease;
+    }
+
+    .next-btn:hover {
+      background: #1e293b;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: #f1f5f9;
+      border-top: 1px solid var(--border);
+    }
+
+    .ad-banner {
+      width: 100%;
+      max-width: 728px;
+      height: 90px;
+      background: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #6b7280;
+      margin: 0 auto;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    /* Popup Style */
+    .popup-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.3s ease, visibility 0.3s;
+    }
+
+    .popup-overlay.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .popup {
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      max-width: 400px;
+      text-align: center;
+      animation: scaleIn 0.4s ease;
+    }
+
+    @keyframes scaleIn {
+      from {transform: scale(0.8); opacity: 0;}
+      to {transform: scale(1); opacity: 1;}
+    }
+
+    .popup h2 {
+      margin-top: 0;
+    }
+
+    .popup p {
+      margin-bottom: 1.5rem;
+    }
+
+    .popup button {
+      background: var(--accent);
+      border: none;
+      color: white;
+      padding: 0.7rem 1.5rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .popup button:hover {
+      background: #15803d;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 1.2rem; }
+      header img { width: 60px; height: 60px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>জামাত ক্যালকুলেটর</h1>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Placeholder.png/200px-Placeholder.png" alt="লোগো">
+    <p>২০টি প্রশ্নের মাধ্যমে জানুন আপনার রাজনৈতিক ঝোঁক 🎯</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="progress"><div class="progress-bar"></div></div>
+      <div id="quiz"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="ad-banner">728x90 Ad Banner Space</div>
+  </footer>
+
+  <!-- Popup -->
+  <div class="popup-overlay" id="popup">
+    <div class="popup">
+      <h2 id="popup-title">অভিনন্দন!</h2>
+      <p id="popup-message"></p>
+      <button onclick="closePopup()">ঠিক আছে</button>
+    </div>
+  </div>
+
+  <script>
+    const quizEl = document.getElementById('quiz');
+    const progressBar = document.querySelector('.progress-bar');
+    const popup = document.getElementById('popup');
+    const popupTitle = document.getElementById('popup-title');
+    const popupMessage = document.getElementById('popup-message');
+
+    const questions = [
+      "ইসলামী রাজনীতি দেশের জন্য ইতিবাচক ভূমিকা রাখতে পারে।",
+      "জামাত ইসলামী রাজনৈতিক দলকে নিষিদ্ধ করা উচিত।",
+      "ইসলামী শিক্ষা রাষ্ট্রীয় শিক্ষায় অন্তর্ভুক্ত হওয়া উচিত।",
+      "জামাত ইসলামী দেশের স্বাধীনতায় ভূমিকা রেখেছে।",
+      "ধর্মীয় আইন সংবিধানে অন্তর্ভুক্ত করা দরকার।",
+      "জামাতের সামাজিক কর্মকাণ্ড প্রশংসনীয়।",
+      "ধর্মনিরপেক্ষতার চেয়ে ইসলামী শাসন ব্যবস্থা উত্তম।",
+      "জামাতের অতীত ভুলগুলো ক্ষমাযোগ্য।",
+      "দেশে ইসলামী রাজনৈতিক দল থাকা প্রয়োজন।",
+      "জামাতকে আধুনিকায়নের সুযোগ দেওয়া উচিত।",
+      "ইসলামী রাজনীতির প্রতি আপনার আস্থা রয়েছে।",
+      "জামাতের আদর্শ ইসলামের সাথে সামঞ্জস্যপূর্ণ।",
+      "দেশে ইসলামপন্থী আন্দোলন গুরুত্বপূর্ণ ভূমিকা রাখছে।",
+      "জামাত ইসলামিক ঐক্যের প্রতীক।",
+      "ধর্মীয় মূল্যবোধ রক্ষায় জামাত কার্যকর।",
+      "জামাতের বিরোধিতা মূলত রাজনৈতিক উদ্দেশ্যপ্রণোদিত।",
+      "দেশে ইসলামী সংবিধান প্রণয়ন হওয়া উচিত।",
+      "জামাত ইসলামীকে রাজনৈতিক প্রতিপক্ষ নয় বরং অংশীদার ভাবা উচিত।",
+      "ইসলামী রাজনীতির সমালোচকরা পক্ষপাতদুষ্ট।",
+      "জামাত ইসলামী বাংলাদেশের ভবিষ্যতের জন্য প্রয়োজনীয়।"
+    ];
+
+    const options = [
+      "পুরোপুরি দ্বিমত",
+      "কিছুটা দ্বিমত",
+      "মন্তব্য নেই",
+      "কিছুটা সম্মত",
+      "পুরোপুরি সম্মত"
+    ];
+
+    let currentQuestion = 0;
+    let answers = [];
+
+    function renderQuestion() {
+      progressBar.style.width = `${(currentQuestion / questions.length) * 100}%`;
+      if (currentQuestion >= questions.length) {
+        showResult();
+        return;
+      }
+
+      const q = questions[currentQuestion];
+      quizEl.innerHTML = `
+        <div class="question">${currentQuestion + 1}. ${q}</div>
+        <div class="options">
+          ${options.map((opt, idx) => `
+            <div class="option" data-index="${idx}">${opt}</div>
+          `).join('')}
+        </div>
+        <button class="next-btn" disabled>পরবর্তী</button>
+      `;
+
+      document.querySelectorAll('.option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+          document.querySelector('.next-btn').disabled = false;
+          answers[currentQuestion] = parseInt(opt.dataset.index);
+        });
+      });
+
+      document.querySelector('.next-btn').addEventListener('click', () => {
+        currentQuestion++;
+        renderQuestion();
+      });
+    }
+
+    function showResult() {
+      let totalScore = 0;
+      answers.forEach(val => {
+        if (val !== undefined) totalScore += val;
+      });
+      const maxScore = questions.length * 4;
+      const percentage = Math.round((totalScore / maxScore) * 100);
+
+      let title = "অভিনন্দন!";
+      let message = `আপনার জামাত স্কোর ${percentage}%`;
+
+      if (percentage >= 70) {
+        title = "🎉 স্বাগতম!";
+        message = `আপনার মতাদর্শ জামাতপন্থী দৃষ্টিভঙ্গির সাথে ঘনিষ্ঠ (${percentage}%)`;
+      } else if (percentage >= 40) {
+        title = "ℹ️ মাঝামাঝি অবস্থান";
+        message = `আপনার মতাদর্শ আংশিকভাবে মিলে (${percentage}%)`;
+      } else {
+        title = "❌ তিরস্কার";
+        message = `আপনি জামাত মতাদর্শের বিরোধী বা নিরপেক্ষ (${percentage}%)`;
+      }
+
+      popupTitle.textContent = title;
+      popupMessage.textContent = message;
+      popup.classList.add('active');
+      progressBar.style.width = "100%";
+    }
+
+    function closePopup() {
+      popup.classList.remove('active');
+      quizEl.innerHTML = `
+        <div style="text-align:center">
+          <h2>ধন্যবাদ অংশগ্রহণের জন্য 🥰</h2>
+          <p>আপনি চাইলে পুনরায় কুইজটি দিতে পারেন।</p>
+          <button class="next-btn" onclick="location.reload()">পুনরায় শুরু করুন</button>
+        </div>
+      `;
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
